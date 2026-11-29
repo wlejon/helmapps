@@ -63,7 +63,7 @@ export class App {
         const opts = parseArgs(argv || []);
         for (const e of opts.errors) this.toast('term: ' + e, 'error');
         if (!host.terminalAvailable()) {
-            this.toast('This build of bro has no <terminal> element (BRO_WITH_TERMINAL is off).', 'error');
+            this.toast('This build of bro has no <terminal> element available.', 'error');
         }
 
         // A reload puts back the window it replaced, shells and all; the

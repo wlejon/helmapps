@@ -94,7 +94,7 @@ if (avifOk) {
   eq([app.viewer.model().width, app.viewer.model().height], [64, 48], 'the AVIF size');
   eq(app.viewer.model().kind, 'bitmap', 'the AVIF is decoded on the decoder thread');
 } else {
-  console.log('test_formats: this bro has no AVIF decoder (BRO_WITH_AVIF off): skipping the AVIF open');
+  console.log('test_formats: bro.image has no AVIF decode support here: skipping the AVIF open');
 }
 const heicSupport = bro.image.decodeSupport('image/heic');
 app.openImage(path.join(heifDir, 'q.heic'));

@@ -42,7 +42,7 @@ assert(!$('connect').hidden && $('viewer').hidden, 'no host given: the connect s
 assert($('recent-block').hidden, 'nothing recent yet');
 
 // ── host this window, and view it ──
-// bro.remote is compiled out where bro has no BRO_WITH_REMOTE (macOS): its
+// bro.remote is unavailable on macOS: its
 // stub says so, and there is nothing to host or view. A host() that throws
 // in a build that has it still fails.
 if (bro.remote.available === false) {

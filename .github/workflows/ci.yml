@@ -1,8 +1,7 @@
 name: CI
 
 # The helm apps are folders run by the stock bro binary, so testing them means
-# building bro (the desktop profile without 3D/physics: no vcpkg; <terminal>
-# and the desktop libraries are on) and running each app's headless tests
+# building bro (with vcpkg dependencies) and running each app's headless tests
 # against its bro-headless on Lavapipe, the software Vulkan device.
 
 on:
@@ -15,6 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  VCPKG_COMMIT: 0b88aacde46a853151730fbe7d0b7ee45f4b6864
+  VCPKG_FORCE_SYSTEM_BINARIES: "1"
   SCCACHE_GHA_ENABLED: "true"
   SCCACHE_IDLE_TIMEOUT: "0"
 
@@ -63,31 +64,42 @@ jobs:
         with:
           version: "v0.19.0"
 
+      - name: vcpkg binary cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcpkg-bincache
+          key: vcpkg-bin-x64-linux-${{ hashFiles('bro/vcpkg.json', 'bro/vcpkg-configuration.json', 'bro/cmake/vcpkg-ports/**') }}
+          restore-keys: |
+            vcpkg-bin-x64-linux-
+
+      - name: vcpkg (pinned)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/vcpkg"
+            git clone --reference-if-able "${VCPKG_INSTALLATION_ROOT:-}" https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg" && break
+            echo "vcpkg clone attempt $attempt failed; retrying in 10s..."
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 10
+          done
+          git -C "$RUNNER_TEMP/vcpkg" checkout "$VCPKG_COMMIT"
+          sed -i.bak 's|\${github_host}/\${org_name}/\${repo_name}/archive/\${ref_to_use}\.tar\.gz|https://codeload.github.com/${org_name}/${repo_name}/tar.gz/${ref_to_use}|g' "$RUNNER_TEMP/vcpkg/scripts/cmake/vcpkg_from_github.cmake"
+          . "$RUNNER_TEMP/vcpkg/scripts/vcpkg-tool-metadata.txt"
+          (gh release download "$VCPKG_TOOL_RELEASE_TAG" -R microsoft/vcpkg-tool -p "vcpkg-glibc" -O "$RUNNER_TEMP/vcpkg/vcpkg" && chmod +x "$RUNNER_TEMP/vcpkg/vcpkg") || "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          touch "$RUNNER_TEMP/vcpkg/vcpkg.disable-metrics"
+          mkdir -p "$RUNNER_TEMP/vcpkg-bincache"
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-bincache" >> "$GITHUB_ENV"
+
       - name: Build bro
         working-directory: bro
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat > opus.cmake << 'EOF'
-          if(NOT TARGET Opus::opus)
-            find_package(PkgConfig QUIET)
-            if(PkgConfig_FOUND)
-              pkg_check_modules(SYS_OPUS QUIET IMPORTED_TARGET opus)
-              if(TARGET PkgConfig::SYS_OPUS)
-                add_library(Opus::opus INTERFACE IMPORTED GLOBAL)
-                target_link_libraries(Opus::opus INTERFACE PkgConfig::SYS_OPUS)
-              endif()
-            endif()
-          endif()
-          EOF
           cmake -B build -G Ninja \
-            -DCMAKE_PROJECT_INCLUDE="${GITHUB_WORKSPACE}/bro/opus.cmake" \
-            -DBRO_PROFILE=desktop \
-            -DBRO_WITH_3D=OFF \
-            -DBRO_WITH_PHYSICS=OFF \
-            -DBRO_WITH_GAMEAI=OFF \
-            -DBRO_WITH_FLORA=OFF \
-            -DBRO_WITH_VISION=ON \
+            -DVCPKG_TARGET_TRIPLET=x64-linux \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER_LAUNCHER=sccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=sccache

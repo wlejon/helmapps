@@ -56,7 +56,7 @@ export const AR_WEIGHTS = [
 export function capability() {
   const music = typeof bro !== 'undefined' ? bro.music : null;
   if (!music || music.available === false || typeof music.loadYuE2 !== 'function') {
-    return 'This build of bro has no bro.music (it needs the ML build with BRO_WITH_SOUNDML).';
+    return 'bro.music is unavailable in this build.';
   }
   if (!bro.ear || typeof bro.ear.loadClap !== 'function') return 'This build of bro has no CLAP (bro.ear.loadClap).';
   return '';
