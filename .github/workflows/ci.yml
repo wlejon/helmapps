@@ -1,8 +1,9 @@
 name: CI
 
-# The helm apps are folders run by the stock bro binary, so testing them means
-# building bro (with vcpkg dependencies) and running each app's headless tests
-# against its bro-headless on Lavapipe, the software Vulkan device.
+# The helm apps are folders run by helm, which hosts them on bro with its
+# desktop extensions (bro.vfs, sys, conf, ...), so testing them means building
+# bro (with vcpkg dependencies), then helm against that build, and running each
+# app's headless tests on helm-headless on Lavapipe, the software Vulkan device.
 
 on:
   push:
@@ -32,6 +33,11 @@ jobs:
           repository: wlejon/bro
           path: bro
 
+      - uses: actions/checkout@v7
+        with:
+          repository: wlejon/helm
+          path: helm
+
       - name: Build dependencies
         run: |
           sudo apt-get update
@@ -43,7 +49,7 @@ jobs:
             libasound2-dev libpulse-dev libpipewire-0.3-dev libopus-dev libudev-dev \
             libfreetype-dev libfontconfig1-dev libpng-dev libjpeg-dev libwebp-dev \
             libsystemd-dev libseat-dev libxcb-randr0-dev libxau-dev libinput-dev \
-            libdrm-dev libgbm-dev \
+            libdrm-dev libgbm-dev libssl-dev \
             bash zsh fish
           sudo chmod -R g-w,o-w /usr/local/share/zsh /usr/share/zsh 2>/dev/null || true
 
@@ -105,7 +111,22 @@ jobs:
             -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
           cmake --build build --parallel 4 --target bro-headless bro_pty_child
 
+      # helm-headless: the apps' host (bro.vfs, sys, conf and the other desktop
+      # extensions are helm's), linking the libbro of the bro build above, as
+      # an installed helm links the libbro its apps map.
+      - name: Build helm
+        working-directory: helm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -Dbro_DIR=${{ github.workspace }}/bro/build \
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+          cmake --build build --parallel 4 --target helm-headless
+
       - name: Tests
         env:
-          BRO_HEADLESS: ${{ github.workspace }}/bro/build/bro-headless
+          HELM_HEADLESS: ${{ github.workspace }}/helm/build/helm-headless
         run: helmapps/scripts/run_tests.sh
