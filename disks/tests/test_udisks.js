@@ -205,7 +205,7 @@ eq(q('.disks-mount-none').classList.contains('hidden'), false, 'shows Not mounte
 clickEl(q('.disks-btn-mount'));
 waitFor(() => calls.some((c) => c[0] === 'mount' && c[1] === B('sda1')), 'mount called with the sda1 block');
 waitFor(() => q('.disks-mount-link').textContent === '/run/media/j/STICK' && !app.state.busy, 'mounted where UDisks put it');
-assert(toastText().includes('Mounted STICK at /run/media/j/STICK'), 'mount toast: ' + toastText());
+waitFor(() => toastText().includes('Mounted STICK at /run/media/j/STICK'), 'mount toast');
 
 // Eject.
 clickEl(q('.disks-btn-eject'));
