@@ -23,17 +23,18 @@ So there are two numbers to keep small:
 
 ## Never launch the windowed app to check this
 
-Everything below runs in **bro-headless**: the same engine, layout, GPU
-pipeline and frame loop, with no window. Do not start `bro <app>` to time or
+Everything below runs in **helm-headless**: the same engine, layout, GPU
+pipeline, desktop APIs, and frame loop, with no window. Do not start `helm <app>` to time or
 try things. A windowed run measures nothing you can read back, and with a
 single-instance app it may not even start: it hands its arguments to an
 instance that is already running.
 
 ```bash
 # from helmapps/
-../bro/build/Release/bro-headless.exe myapp -e "0"            # boots cleanly? (Linux: ../bro/build-release/bro-headless)
-scripts/run_tests.sh myapp                                     # every test
-VERBOSE=1 scripts/run_tests.sh myapp perf                      # the perf test, with the numbers it prints
+../helm/build-release/helm-headless --grant declared myapp -e "0"        # Linux / macOS
+# ../helm/build/Release/helm-headless.exe --grant declared myapp -e "0"  # Windows
+scripts/run_tests.sh myapp                                               # every test
+VERBOSE=1 scripts/run_tests.sh myapp perf                                # the perf test, with the numbers it prints
 ```
 
 ## Measuring
@@ -51,8 +52,8 @@ Most of that time is the engine's (GPU device, compiler); your app's share
 is what it adds on top. Measure it against the kit's own test app:
 
 ```bash
-for i in 1 2 3; do bro-headless kit-tests -e "console.log(JSON.stringify(bro.app.startup))"; done
-for i in 1 2 3; do bro-headless myapp     -e "console.log(JSON.stringify(bro.app.startup))"; done
+for i in 1 2 3; do helm-headless --grant declared kit-tests -e "console.log(JSON.stringify(bro.app.startup))"; done
+for i in 1 2 3; do helm-headless --grant declared myapp     -e "console.log(JSON.stringify(bro.app.startup))"; done
 ```
 
 The difference between the two is your app: keep it under 100 ms. (Run each

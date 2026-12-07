@@ -12,7 +12,8 @@ A native desktop calculator for the helm environment supporting **Basic**, **Sci
 
 ```bash
 # Boot check (headless)
-../bro/build-release/bro-headless calculator -e "0"
+../helm/build-release/helm-headless --grant declared calculator -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared calculator -e "0"
 
 # Run all acceptance and performance tests
 VERBOSE=1 scripts/run_tests.sh calculator

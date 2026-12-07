@@ -11,7 +11,8 @@ Color Picker, Oklch Harmony Generator, and WCAG 2.1 / APCA Contrast Inspector fo
 
 ## Running & Testing
 ```bash
-../bro/build/Release/bro-headless.exe colorpicker -e "0"
+../helm/build-release/helm-headless --grant declared colorpicker -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared colorpicker -e "0"
 scripts/run_tests.sh colorpicker
 VERBOSE=1 scripts/run_tests.sh colorpicker perf
 ```

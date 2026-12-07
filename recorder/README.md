@@ -14,7 +14,8 @@ Desktop voice memo and audio clip recorder for **helm**, built on `bro.mic`, `Au
 
 ```bash
 # Verify clean headless boot
-../bro/build/Release/bro-headless.exe recorder -e "0"
+../helm/build-release/helm-headless --grant declared recorder -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared recorder -e "0"
 
 # Run all headless acceptance and performance tests
 VERBOSE=1 bash scripts/run_tests.sh recorder

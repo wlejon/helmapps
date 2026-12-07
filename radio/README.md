@@ -70,14 +70,14 @@ local names `YuE2-3B`, `yue2-vae`) in bro's models directories
 (`BRO_MODELS`, the `models.dirs` setting, `<bro user data>/models`).
 **Models…** (Mod+,) opens the same panel at any time, with the AR decode
 weights (int8, fp8, bf16); **Load** stops the music, frees the models in
-use and loads the chosen ones. Without an ML build of bro the radio says it
+use and loads the chosen ones. Without a supported GPU or model weights the radio says it
 cannot run.
 
 ## Tests
 
 ```bash
 scripts/run_tests.sh radio          # UI, models and perf on a fake backend; the GPU smoke skips without models
-BRO_MODELS="D:/projects;D:/projects/brosoundml/weights" scripts/run_tests.sh radio smoke
+BRO_MODELS="..:../brosoundml/weights" scripts/run_tests.sh radio smoke
 ```
 
 The GPU smoke plays 60 s from calm jazz to aggressive metal, checks the

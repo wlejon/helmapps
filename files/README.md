@@ -6,7 +6,8 @@ The file manager for **helm**. Browse folders in an icon grid with lazy thumbnai
 
 ```bash
 # Headless boot check (from helmapps/)
-../bro/build/Release/bro-headless.exe files -e "0"
+../helm/build-release/helm-headless --grant declared files -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared files -e "0"
 
 # Run all acceptance and performance tests
 bash scripts/run_tests.sh files

@@ -34,7 +34,7 @@ Each app lives in its own folder as a `bro.json` manifest plus HTML, CSS, and Ja
 | [music](music/) | `helm.music` | Music library and player with tag scanner, album grid, queue, and lyrics |
 | [radio](radio/) | `helm.radio` | Endless instrumental YuE2 radio steered across a CLAP style atlas |
 | [recorder](recorder/) | `helm.recorder` | Voice and audio recorder with live waveform/spectrum meter, markers, non-destructive trim, and WAV export |
-| [screenshot](screenshot/) | `helm.screenshot` | Screen and region capture (`bro.wl.captureOutput`), non-destructive annotations, and export |
+| [screenshot](screenshot/) | `helm.screenshot` | Screen and region capture (`bro.window.captureScreen`), non-destructive annotations, and export |
 
 ### Utilities
 
@@ -67,7 +67,7 @@ scripts/run_tests.sh term tabs # tests whose name contains "tabs"
 
 ## Building an App & Documentation
 
-Apps share the **helm app kit** (`lib/`), mounted at `/lib` via the root `bro.json` and bundled automatically by `bro --install`. Open engine and kit gaps are tracked in each app's `GAPS.md` where present.
+Apps share the **helm app kit** (`lib/`), mounted at `/lib` via the root `bro.json` and bundled automatically by `helm --install`. Open engine and kit gaps are tracked in each app's `GAPS.md` where present.
 
 - [AGENTS.md](AGENTS.md) — Guide for building helm apps: engine rules, anatomy, testing, and gap reporting.
 - [lib/README.md](lib/README.md) — Helm app kit reference (design tokens, controls, layouts, virtual lists, dialogs, commands, test helpers).

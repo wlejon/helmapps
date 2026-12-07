@@ -12,7 +12,7 @@ Browse, search, inspect, and copy Unicode characters, symbols, and encodings for
 
 ## Running and Testing
 
-Run tests via `bro-headless`:
+Run tests via `helm-headless`:
 
 ```bash
 bash scripts/run_tests.sh charmap

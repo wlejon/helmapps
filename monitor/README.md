@@ -12,7 +12,8 @@ Monitor running processes, live system performance graphs, and mounted file syst
 
 ```bash
 # Headless smoke check (from helmapps/)
-../bro/build/Release/bro-headless.exe monitor -e "0"
+../helm/build-release/helm-headless --grant declared monitor -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared monitor -e "0"
 
 # Run all headless acceptance and performance tests
 bash scripts/run_tests.sh monitor

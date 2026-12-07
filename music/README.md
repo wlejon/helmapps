@@ -18,8 +18,8 @@ file takes its artist, album, disc, track and title from an
 `cover.jpg` / `folder.jpg` beside the songs.
 
 ```bash
-bro music                                   # the library
-bro music song.flac other.mp3               # play these now
+helm music                                  # the library
+helm music song.flac other.mp3              # play these now
 scripts/run_tests.sh music                  # from helmapps/: every test, headless
 VERBOSE=1 scripts/run_tests.sh music perf   # the perf numbers
 ```

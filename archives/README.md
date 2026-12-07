@@ -6,7 +6,8 @@ Create, inspect, browse, modify, and extract `.zip`, `.tar`, and `.tar.gz` (`.tg
 
 ```bash
 # Headless boot check
-../bro/build/Release/bro-headless.exe archives -e "0"
+../helm/build-release/helm-headless --grant declared archives -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared archives -e "0"
 
 # Run all headless acceptance and performance tests
 bash scripts/run_tests.sh archives

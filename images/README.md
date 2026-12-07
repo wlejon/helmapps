@@ -16,9 +16,9 @@ placeholder tile, and opening it says why. The details panel shows the camera's 
 exposure, date taken, location), and Mod+C copies the picture itself.
 
 ```bash
-bro images photo.jpg                       # an image, with its folder to step through
-bro images ~/Pictures                      # a folder, as a grid
-scripts/run_tests.sh images                # from helmapps/: every test, headless
+helm images photo.jpg                       # an image, with its folder to step through
+helm images ~/Pictures                      # a folder, as a grid
+scripts/run_tests.sh images                 # from helmapps/: every test, headless
 IV_PERF_DIR=~/Pictures VERBOSE=1 scripts/run_tests.sh images perf   # also time a real folder
 ```
 
@@ -234,8 +234,8 @@ the folder is analysed. Settings: `findAnimals` (on; also *Find Animals* in
 the More menu), `showNoAnimals`, `animalsModel` (`bioclip-2` or `bioclip`),
 `animalsSpeciesList` ('' for `bro.vision.wildlife`'s default lists, or one
 file in the species folder, e.g. the openly licensed
-`upper-midwest-gbif/species.json`). The feature is hidden where this bro has
-no `bro.vision.wildlife`, `bro.lm.loadClip` or GPU.
+`upper-midwest-gbif/species.json`). The feature is hidden when a supported GPU
+or `bro.vision.wildlife` / `bro.lm.loadClip` is unavailable on the current device.
 
 The work is off the page thread: a store worker reads the cache and stats
 the photos (`js/wildlife/store-worker.js`), two decode workers decode at
@@ -291,7 +291,7 @@ still:
    then warped bicubic) and encoded on a worker.
 
 The subject model comes from `bro.models`: SAM 2.1 (`sam2.1-hiera-*`) when
-this bro has `bro.vision.loadSam2`, else SAM (`sam-vit-base`). Put the
+`bro.vision.loadSam2` is available, else SAM (`sam-vit-base`). Put the
 weights folder in one of `bro.models.dirs` (the `BRO_MODELS` path list, the
 `models.dirs` setting, or the per-user models folder). Without one, Select
 Subject (S, or B) offers to download SAM 2.1 (309 MB) with

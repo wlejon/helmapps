@@ -19,18 +19,19 @@ Screen capture, region crop, and lightweight image annotation utility for the **
   - Pixelate / Redact (`B`)
   - Numbered Callout Counter (`N`)
 - **CLI Actions:**
-  - `bro screenshot --full`: captures the full screen, saves directly to the configured folder, shows a toast, and quits.
-  - `bro screenshot --region`: captures and opens the Region selection overlay immediately.
-  - `bro screenshot <file.png>`: opens an existing image for annotation and cropping.
+  - `helm screenshot --full`: captures the full screen, saves directly to the configured folder, shows a toast, and quits.
+  - `helm screenshot --region`: captures and opens the Region selection overlay immediately.
+  - `helm screenshot <file.png>`: opens an existing image for annotation and cropping.
 
 ## Running & Testing
 
 ```bash
-# Verify clean headless boot
-/home/j/projects/bro/build-release/bro-headless screenshot -e "0"
+# Verify clean headless boot (from helmapps/)
+../helm/build-release/helm-headless --grant declared screenshot -e "0"
+# Windows: ../helm/build/Release/helm-headless.exe --grant declared screenshot -e "0"
 
 # Run acceptance & performance tests
-VERBOSE=1 /home/j/projects/helmapps/scripts/run_tests.sh screenshot
+VERBOSE=1 scripts/run_tests.sh screenshot
 ```
 
 ## Keyboard Shortcuts

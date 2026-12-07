@@ -1,8 +1,8 @@
 # The helm app kit
 
-Shared look and building blocks for every helm app. bro mounts this folder
+Shared look and building blocks for every helm app. `helm` mounts this folder
 at `/lib` for any app inside `helmapps/` (the root `bro.json` says
-`"lib": "lib"`), and `bro --install` copies it into the installed app, so
+`"lib": "lib"`), and `helm --install` copies it into the installed app, so
 imports are always `/lib/...`.
 
 Each module's header comment is its full documentation, with examples. This
