@@ -20,7 +20,7 @@ Each app lives in its own folder as a `bro.json` manifest plus HTML, CSS, and Ja
 
 | App | ID | Description |
 |-----|----|-------------|
-| [files](files/) | `helm.files` | Dual-pane file manager with tabs, `bro.search`, undo/redo journal, and XDG trash (`bro.vfs`) |
+| [files](files/) | `helm.files` | File manager with icon grid/list views, thumbnails, `bro.search`, undo/redo journal, and native trash (`bro.vfs`) |
 | [diskusage](diskusage/) | `helm.diskusage` | Disk usage analyzer and the helm app kit's reference app |
 | [texteditor](texteditor/) | `helm.texteditor` | Multi-tab plain-text and code editor with line numbers, regex find/replace, and session recovery |
 | [archives](archives/) | `helm.archives` | Inspect, extract, and create `.zip`, `.tar`, and `.tar.gz` archives |
@@ -31,9 +31,9 @@ Each app lives in its own folder as a `bro.json` manifest plus HTML, CSS, and Ja
 | App | ID | Description |
 |-----|----|-------------|
 | [images](images/) | `helm.images` | Image viewer and organizer with gallery, burst stabilization, and wildlife tagging |
-| [music](music/) | `helm.music` | Music library and player with tag scanner, album grid, queue, and lyrics |
+| [music](music/) | `helm.music` | Music library and player with worker tag scanner, album grid, artists, queue, and `bro.mpris` |
 | [radio](radio/) | `helm.radio` | Endless instrumental YuE2 radio steered across a CLAP style atlas |
-| [recorder](recorder/) | `helm.recorder` | Voice and audio recorder with live waveform/spectrum meter, markers, non-destructive trim, and WAV export |
+| [recorder](recorder/) | `helm.recorder` | Voice and audio recorder with live waveform meter, timestamped markers, on-device `bro.stt` transcription, and WAV export |
 | [screenshot](screenshot/) | `helm.screenshot` | Screen and region capture (`bro.window.captureScreen`), non-destructive annotations, and export |
 
 ### Utilities
@@ -62,7 +62,7 @@ scripts/run_tests.sh term      # one app
 scripts/run_tests.sh term tabs # tests whose name contains "tabs"
 ```
 
-- Runs each `<app>/tests/test_*.js` under `helm-headless` (`HELM_HEADLESS`, or `../helm`'s build tree) with an isolated `BRO_APP_HOME`. Exit status `77` means skipped.
+- Runs `bronze check <app>/js/main.js` and each `<app>/tests/test_*.js` under `helm-headless --grant declared,env` (`HELM_HEADLESS`, or `../helm`'s build tree) with isolated `BRO_APP_HOME` and `XDG_DATA_HOME`. Exit status `77` means skipped. Run suites concurrently with `scripts/run_tests_parallel.sh`; optional env vars: `VERBOSE=1`, `TEST_AOT=1`, `BRONZE_GC_STRESS=1`.
 - Terminal tests drive `bro`'s `bro_pty_child` copied as `term-testchild` (`BRO_TERM_TESTCHILD` overrides).
 
 ## Building an App & Documentation

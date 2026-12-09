@@ -61,7 +61,9 @@ How it stays responsive (`../docs/performance.md`):
 | Mod+Q | Quit |
 
 The media keys work too: `MediaPlayPause`, `MediaTrackNext`,
-`MediaTrackPrevious` and `MediaStop`.
+`MediaTrackPrevious` and `MediaStop`. When `bro.mpris` is available, Music also
+publishes playback state, track metadata, volume, loop/shuffle, and transport
+controls to the desktop shell and system media controls.
 
 Settings: `folders` (null = the Music folder), `volume`, `muted`, `shuffle`,
 `repeat`, `view`, `queueIndex`, `position`, `columns` (list column widths).
@@ -77,6 +79,7 @@ The queue itself is `queue.json` in the app's data folder.
 | `js/records.js` | A song record from a file's tags (`bro.media.tags`) and the folder layout, sort keys, formats |
 | `js/queue.js` | The queue: order, shuffle, repeat, Play Next / Add, move, remove |
 | `js/player.js` | Playback over broaudio disk streams: transport, seek, volume, the end of a song |
+| `js/mpris.js` | MPRIS2 shell media integration (`bro.mpris.createService`) for playback state, metadata, and transport controls |
 | `js/views.js` | The lists: songs, album grid, artists, folders, album and artist pages, the head |
 | `js/queueview.js` | The Queue page, with drag to reorder |
 | `js/nowplaying.js` | The bar along the bottom |

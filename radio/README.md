@@ -53,6 +53,7 @@ drums and drift are kept between runs. The radio starts paused.
 | Mod+→ | Somewhere else (another family, another mood) |
 | Mod+D | Drift |
 | Mod+, | Models… |
+| Mod+Q | Quit |
 
 ## Models
 

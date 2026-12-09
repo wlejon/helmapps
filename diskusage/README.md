@@ -29,6 +29,7 @@ DU_PERF_ROOT='C:\' VERBOSE=1 scripts/run_tests.sh diskusage perf   # time a real
 | Alt+Left, Backspace | Back |
 | Alt+Up | Enclosing folder |
 | F5, Mod+R | Scan again |
+| Escape | Stop scanning |
 | Mod+O | Choose a folder |
 | Mod+H | Count hidden files |
 | Mod+Shift+C | Copy the selected paths |

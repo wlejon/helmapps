@@ -23,6 +23,7 @@ bash scripts/run_tests.sh texteditor
 | Shortcut | Action |
 |---|---|
 | `Mod+N` / `Mod+T` | New Tab |
+| `Mod+Shift+N` | New Window |
 | `Mod+O` | Open File(s)… |
 | `Mod+S` | Save |
 | `Mod+Shift+S` | Save As… |
@@ -33,6 +34,7 @@ bash scripts/run_tests.sh texteditor
 | `Mod+F` | Find… |
 | `Mod+H` | Find and Replace… |
 | `F3` / `Shift+F3` | Find Next / Find Previous |
+| `Escape` | Close Find Bar |
 | `Mod+G` | Go to Line… |
 | `Alt+Z` | Toggle Word Wrap |
 | `Mod+=` / `Mod+-` / `Mod+0` | Zoom In / Zoom Out / Reset Zoom |

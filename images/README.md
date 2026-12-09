@@ -59,7 +59,7 @@ How it stays responsive (`../docs/performance.md`):
 | Mod+Shift+C | Copy the path |
 | Mod+Shift+O | Show in Files |
 | Mod+D | Dates (the calendar) |
-| Mod+O | Open an image or folder |
+| Mod+O / Mod+Alt+O | Open an image / open a folder |
 | Mod+W | Close the window |
 
 Drag the picture to pan it when it is larger than the window; double-click
@@ -124,7 +124,8 @@ are grouped into bursts (`groupBursts`).
   unsure, stray bits dropped; ~0.6 s for the first, model load included,
   then ~0.1–0.3 s a box on halo). It follows
   zoom and pan and goes when the pointer leaves. A click on the animal
-  zooms the view to it (`viewer.frame()`).
+  opens its picker on the photo; a double-click zooms the view to it
+  (`viewer.frame()`).
 - **Bursts stay whole.** Every frame of a burst is a photo of its own in
   the grid and carries all the burst's names: an egret in two frames and
   mallards in the third are on all three, so a frame the bird has just
@@ -180,10 +181,12 @@ that name is, an animal named on the photo names the box overlapping it most
 in each frame (IoU 0.3 or more; a frame where it is not is left alone), a
 confirm confirms each frame's own names.
 
-**On the photo.** Every animal the identifier classified is a quiet outline
-over the photo (following zoom and pan; O hides them): hers in the accent
-colour, a sure name grey, an uncertain one amber, its name on hover. A click
-opens a picker: chips with the identifier's sure name and its top guesses
+**On the photo.** Outlines are off by default — nothing lies over the photo
+unless an animal is hovered in the details, its picker is open, or `O` (or the
+toolbar outline button) turns outlines on (remembered in `showOutlines`). When
+shown, every animal the identifier classified gets a quiet outline over the
+photo (following zoom and pan): hers in the accent colour, a sure name grey, an
+uncertain one amber, its name on hover. A click opens a picker: chips with the identifier's sure name and its top guesses
 for that crop, and "Looks like your Eastern Bluebird from May 1" when the
 crop's image embedding is near (cosine 0.92 or more: above every pair of
 different species in a local sample, where same-species pairs have a
@@ -328,9 +331,10 @@ worker (`js/burst/track-worker.js`), previews and export on another
 | `js/wildlife/models.js` | Which models, where (`bro.models`), and downloading the missing ones |
 | `js/wildlife/records.js` / `labels.js` | The record, its cache file and settings hash; the tile tags and the details sections |
 | `js/wildlife/answers.js` / `answers-worker.js` | Her answers: the store in the data dir, file keys, writing it durably |
+| `js/wildlife/examples.js` | Her named crop examples across folders (`examples.json` + float32 embeddings) for "looks like" matches |
 | `js/wildlife/editor.js` / `mine.js` | Correcting names in the details (the commands, the field, burst scope); her answer as labels, name text, spiders |
 | `js/wildlife/outlines.js` / `crops.js` | The animals' outlines on the photo and their picker; crops, Uncertain, box overlap, counts |
-| `js/wildlife/isolate.js` / `isolate-worker.js` | An animal isolated on hover (soft box, then SAM 2.1's mask) and zoomed to on a click |
+| `js/wildlife/isolate.js` / `isolate-worker.js` | An animal isolated on hover (soft box, then SAM 2.1's mask), opened in the picker on click, and zoomed to on double-click |
 | `js/wildlife/store-worker.js` / `decode-worker.js` / `analyze-worker.js` | The cache, decoding and sharpness, the models |
 | `js/wildlife/stub.js` | TEST ONLY: a colour key standing in for the models (`app.wildlife.useStub`) |
 | `js/viewer.js` | The view: fit, zoom, pan, rotate, flip; draws into a canvas (or lays out an SVG or animation) |
@@ -357,6 +361,7 @@ worker (`js/burst/track-worker.js`), previews and export on another
 | `js/burst/panel.js` / `inspector.js` | Its side panel, and what it says about the selected frames |
 | `js/burst/exporter.js` / `media-worker.js` | Export: the save dialog; rendering and encoding on a worker |
 | `js/burst/affine.js` / `draw.js` / `rpc.js` | 2x3 matrices and polygons, mask drawing, worker calls |
+| `css/app.css` / `css/burst.css` | Viewer, gallery, details, wildlife overlays, and burst-stabilize styles; all else is the kit |
 | `tests/` | Headless acceptance tests and `test_perf.js`; `tests/burst.js` makes synthetic bursts, `tests/wildlife.js` synthetic animal photos |
 
 `test_animals.js`, `test_animals_multi.js` (several animals a photo and a

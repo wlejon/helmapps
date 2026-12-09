@@ -28,8 +28,8 @@ bash scripts/run_tests.sh files
 | Copy Path | `Mod+Shift+C` |
 | Select All | `Mod+A` |
 | Move to Trash / Delete Permanently | `Delete` / `Shift+Delete` |
-| Undo / Redo | `Mod+Z` / `Mod+Shift+Z` |
+| Undo / Redo | `Mod+Z` / `Mod+Shift+Z` (`Mod+Y`) |
 | Properties | `Alt+Enter` |
 | Refresh | `F5` / `Mod+R` |
 | Bookmark This Folder | `Mod+B` |
-| New Window / Close Window | `Mod+N` / `Mod+W` |
+| New Window / Close Window | `Mod+N` / `Mod+W` (`Mod+Q`) |
