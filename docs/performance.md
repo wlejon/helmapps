@@ -74,6 +74,12 @@ same. `f.maxWallMs` is the worst frame by the clock, load included. Time the
 main thread spends blocked (a sync read waiting on the disk) is not CPU time,
 so keep blocking calls off the main thread for that reason too.
 
+Frame times are in the milliseconds of the machine the budgets were set on:
+`lib/test.js` times a fixed piece of plain JS as it loads, and every frame is
+divided by how much slower this machine ran it (1 to 4 times; the test prints
+the factor). A CI runner several times slower then meets the same 50 ms.
+`f.maxWallMs` is not scaled.
+
 ```js
 import { app, measureFrames } from '/lib/test.js';
 app.openPath(bigFolder);
