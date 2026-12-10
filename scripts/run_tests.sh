@@ -8,6 +8,11 @@
 # with its own BRO_APP_HOME, so no test reads or writes the user's settings
 # and no test sees what an earlier one left behind. Exit status 77 is a skip.
 #
+# A test of a reload is a pair: where tests/before_x.js stands beside
+# tests/test_x.js, the run evaluates it first, in the page the app opens with;
+# it ends by reloading, and test_x.js runs in the reloaded page (lib/test.js,
+# reloadPage).
+#
 # Environment:
 #   HELM_HEADLESS      the helm-headless binary (default: ../helm's build tree)
 #   BRO_HEADLESS       override headless binary (also checked if HELM_HEADLESS unset)
@@ -134,6 +139,9 @@ for appdir in "$here"/*/; do
         home="$work/home/$app-$name"
         mkdir -p "$home"
         log="$work/$app-$name.log"
+        before_args=()
+        before="before_${name#test_}.js"
+        [ -f "$appdir"tests/"$before" ] && before_args=(-e "await import('/app/tests/$before')")
         start=$(date +%s)
         # The run grants the app what its bro.json declares, as a user who
         # allowed every prompt would, so a test exercises the app as it runs;
@@ -144,7 +152,7 @@ for appdir in "$here"/*/; do
         # The XDG data home is apart from the app's own data dir
         # (BRO_APP_HOME/data): bro's install roots live under the former, and
         # an app may not write a folder holding them.
-        XDG_DATA_HOME="$home/xdg-data" BRO_APP_HOME="$home" timeout "$timeout_s" "$headless" "${aot_args[@]+"${aot_args[@]}"}" --grant declared,env --width 1280 --height 800 "${appdir%/}" "$t" > "$log" 2>&1
+        XDG_DATA_HOME="$home/xdg-data" BRO_APP_HOME="$home" timeout "$timeout_s" "$headless" "${aot_args[@]+"${aot_args[@]}"}" --grant declared,env --width 1280 --height 800 "${appdir%/}" "${before_args[@]+"${before_args[@]}"}" "$t" > "$log" 2>&1
         rc=$?
         secs=$(( $(date +%s) - start ))
         if [ $rc -eq 0 ]; then

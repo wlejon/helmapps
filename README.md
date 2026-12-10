@@ -63,6 +63,7 @@ scripts/run_tests.sh term tabs # tests whose name contains "tabs"
 ```
 
 - Runs `bronze check <app>/js/main.js` and each `<app>/tests/test_*.js` under `helm-headless --grant declared,env` (`HELM_HEADLESS`, or `../helm`'s build tree) with isolated `BRO_APP_HOME` and `XDG_DATA_HOME`. Exit status `77` means skipped. Run suites concurrently with `scripts/run_tests_parallel.sh`; optional env vars: `VERBOSE=1`, `TEST_AOT=1`, `BRONZE_GC_STRESS=1`.
+- A reload test is a pair: `tests/before_x.js` runs in the first page and ends with `reloadPage()`, then `tests/test_x.js` runs in the reloaded one (`lib/test.js`).
 - Terminal tests drive `bro`'s `bro_pty_child` copied as `term-testchild` (`BRO_TERM_TESTCHILD` overrides).
 
 ## Building an App & Documentation
