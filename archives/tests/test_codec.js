@@ -120,6 +120,59 @@ let error = null;
       }
     }
 
+    // 9. Negative / non-octal TAR size rejected cleanly (no infinite loop)
+    {
+      const badTar = new Uint8Array(1024);
+      const enc = new TextEncoder();
+      badTar.set(enc.encode('loop.txt'), 0);
+      badTar.set(enc.encode('-0000001000'), 124);
+      badTar[156] = 0x30;
+      badTar.set(enc.encode('ustar'), 257);
+      let threw = false;
+      try {
+        codec.parseTar(badTar);
+      } catch (err) {
+        threw = /Invalid TAR octal/i.test(err.message);
+      }
+      assert(threw, 'parseTar rejected negative octal size');
+    }
+
+    // 10. Decompression byte cap enforced
+    {
+      const big = new Uint8Array(64 * 1024);
+      const comp = await codec.compressBytes(big, 'deflate-raw');
+      let threw = false;
+      try {
+        await codec.decompressBytes(comp, 'deflate-raw', 1024);
+      } catch (err) {
+        threw = /decompression limit/i.test(err.message);
+      }
+      assert(threw, 'decompressBytes enforced maxBytes limit');
+    }
+
+    // 11. Symlink escape inside destination rejected
+    {
+      const outsideDir = path.join(workDir, 'outside-symlink-target');
+      const linkDest = path.join(workDir, 'symlink-extract-dest');
+      fs.mkdirSync(outsideDir, { recursive: true });
+      fs.mkdirSync(linkDest, { recursive: true });
+      fs.symlinkSync(outsideDir, path.join(linkDest, 'escape'));
+
+      const symZip = path.join(workDir, 'symlink-escape.zip');
+      await codec.writeArchiveEntries(symZip, [
+        { path: 'escape/pwn.txt', isDirectory: false, data: 'escaped!' },
+      ], { format: 'zip' });
+
+      let threw = false;
+      try {
+        await codec.extractEntries(symZip, linkDest);
+      } catch (err) {
+        threw = /Symlink escape blocked/i.test(err.message);
+      }
+      assert(threw, 'extractEntries blocked pre-existing symlink escape');
+      assert(!fs.existsSync(path.join(outsideDir, 'pwn.txt')), 'outside symlink target never written');
+    }
+
     done = true;
   } catch (err) {
     error = err;

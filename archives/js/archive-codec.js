@@ -40,17 +40,24 @@ function concatChunks(chunks, totalLen) {
   return out;
 }
 
-async function runTransformStream(stream, inputBytes) {
+const MAX_DECOMPRESSED_BYTES = 256 * 1024 * 1024;
+
+async function runTransformStream(stream, inputBytes, maxBytes = MAX_DECOMPRESSED_BYTES) {
   const writer = stream.writable.getWriter();
   const reader = stream.readable.getReader();
   const chunks = [];
   let total = 0;
+  let limitErr = null;
 
   const writePromise = (async () => {
-    if (inputBytes && inputBytes.byteLength > 0) {
-      await writer.write(inputBytes);
+    try {
+      if (inputBytes && inputBytes.byteLength > 0) {
+        await writer.write(inputBytes);
+      }
+      await writer.close();
+    } catch (err) {
+      if (!limitErr) throw err;
     }
-    await writer.close();
   })();
 
   const readPromise = (async () => {
@@ -59,8 +66,14 @@ async function runTransformStream(stream, inputBytes) {
       if (done) break;
       if (value) {
         const u8 = value instanceof Uint8Array ? value : new Uint8Array(value);
-        chunks.push(u8);
         total += u8.byteLength;
+        if (maxBytes > 0 && total > maxBytes) {
+          limitErr = new Error(`Archive entry exceeds decompression limit (${maxBytes} bytes)`);
+          try { await reader.cancel(limitErr); } catch (_) {}
+          try { await writer.abort(limitErr); } catch (_) {}
+          throw limitErr;
+        }
+        chunks.push(u8);
       }
     }
   })();
@@ -71,13 +84,13 @@ async function runTransformStream(stream, inputBytes) {
 
 export function compressBytes(bytes, format = 'deflate-raw') {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
-  return runTransformStream(new CompressionStream(format), u8);
+  return runTransformStream(new CompressionStream(format), u8, 0);
 }
 
-export function decompressBytes(bytes, format = 'deflate-raw') {
+export function decompressBytes(bytes, format = 'deflate-raw', maxBytes = MAX_DECOMPRESSED_BYTES) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
   if (u8.byteLength === 0) return Promise.resolve(new Uint8Array(0));
-  return runTransformStream(new DecompressionStream(format), u8);
+  return runTransformStream(new DecompressionStream(format), u8, maxBytes);
 }
 
 // ---- Path normalization & Zip Slip protection -------------------------------
@@ -212,16 +225,25 @@ export function parseZip(bytes) {
     const extAttr = view.getUint32(pos + 38, true);
     const localOffset = view.getUint32(pos + 42, true);
 
+    if (pos + 46 + nameLen > u8.byteLength) {
+      throw new Error('Corrupt ZIP central directory entry');
+    }
     const rawName = decoder.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
     const isDirectory = rawName.endsWith('/') || ((extAttr & 0x10) !== 0 && size === 0);
     const entryPath = cleanEntryRelPath(rawName);
     const { parentPath, name } = splitParentAndName(entryPath);
 
+    if (localOffset + 30 > u8.byteLength) {
+      throw new Error('Corrupt ZIP local file header offset');
+    }
     let dataOffset = localOffset + 30 + nameLen;
-    if (localOffset + 30 <= u8.byteLength && view.getUint32(localOffset, true) === 0x04034b50) {
+    if (view.getUint32(localOffset, true) === 0x04034b50) {
       const lNameLen = view.getUint16(localOffset + 26, true);
       const lExtraLen = view.getUint16(localOffset + 28, true);
       dataOffset = localOffset + 30 + lNameLen + lExtraLen;
+    }
+    if (dataOffset > u8.byteLength || (!isDirectory && packedSize > u8.byteLength - dataOffset)) {
+      throw new Error('Corrupt ZIP entry data bounds');
     }
 
     if (entryPath) {
@@ -371,9 +393,19 @@ function readTarString(u8, offset, length) {
   return decoder.decode(u8.subarray(offset, end));
 }
 
-function readTarOctal(u8, offset, length) {
+function readTarOctal(u8, offset, length, strict = false) {
   const s = readTarString(u8, offset, length).trim();
-  return s ? parseInt(s, 8) || 0 : 0;
+  if (!s) return 0;
+  if (!/^[0-7]+$/.test(s)) {
+    if (strict) throw new Error(`Invalid TAR octal field: "${s}"`);
+    return 0;
+  }
+  const v = parseInt(s, 8);
+  if (!Number.isSafeInteger(v) || v < 0) {
+    if (strict) throw new Error(`Invalid TAR octal field: "${s}"`);
+    return 0;
+  }
+  return v;
 }
 
 function writeTarString(u8, offset, length, str) {
@@ -405,23 +437,30 @@ export function parseTar(bytes) {
     if (isZeroBlock(u8, pos)) break;
 
     const name = readTarString(u8, pos, 100);
-    const size = readTarOctal(u8, pos + 124, 12);
-    const mtimeSec = readTarOctal(u8, pos + 136, 12);
+    const size = readTarOctal(u8, pos + 124, 12, true);
+    const mtimeSec = readTarOctal(u8, pos + 136, 12, false);
     const typeFlagCode = u8[pos + 156];
     const typeFlag = typeFlagCode ? String.fromCharCode(typeFlagCode) : '0';
     const magic = readTarString(u8, pos + 257, 6);
     const prefix = magic.startsWith('ustar') ? readTarString(u8, pos + 345, 155) : '';
 
     const dataOffset = pos + 512;
+    if (size > u8.byteLength - dataOffset) {
+      throw new Error('Truncated TAR entry');
+    }
     const paddedSize = Math.ceil(size / 512) * 512;
+    const nextPos = dataOffset + paddedSize;
+    if (nextPos <= pos) {
+      throw new Error('Invalid TAR entry offset');
+    }
 
     if (typeFlag === 'L') {
       nextLongName = readTarString(u8, dataOffset, size);
-      pos = dataOffset + paddedSize;
+      pos = nextPos;
       continue;
     }
     if (typeFlag === 'x' || typeFlag === 'g') {
-      pos = dataOffset + paddedSize;
+      pos = nextPos;
       continue;
     }
 
@@ -452,7 +491,7 @@ export function parseTar(bytes) {
       });
     }
 
-    pos = dataOffset + paddedSize;
+    pos = nextPos;
   }
 
   return entries;
@@ -739,16 +778,53 @@ export async function extractEntries(archiveOrPath, destDir, opts = {}) {
   }
 
   await fs.promises.mkdir(destDir, { recursive: true });
+  const realDest = await fs.promises.realpath(destDir);
+  const resolvedDest = path.resolve(destDir);
+  const ensureSafePath = async (targetPath, isDir) => {
+    const rel = path.relative(resolvedDest, targetPath);
+    const parts = rel ? rel.split(path.sep).filter(Boolean) : [];
+    const dirParts = isDir ? parts : parts.slice(0, -1);
+    let cur = realDest;
+    for (const part of dirParts) {
+      cur = path.join(cur, part);
+      try {
+        const st = await fs.promises.lstat(cur);
+        if (st.isSymbolicLink()) {
+          throw new Error(`Symlink escape blocked during extraction: "${targetPath}"`);
+        }
+      } catch (err) {
+        if (!err || err.code !== 'ENOENT') throw err;
+        await fs.promises.mkdir(cur);
+      }
+    }
+    const checkParent = isDir ? cur : path.dirname(path.join(realDest, ...parts));
+    const realParent = await fs.promises.realpath(checkParent);
+    if (realParent !== realDest && !realParent.startsWith(`${realDest}${path.sep}`)) {
+      throw new Error(`Symlink escape blocked during extraction: "${targetPath}"`);
+    }
+    const finalPath = path.join(realDest, ...parts);
+    if (!isDir) {
+      try {
+        const st = await fs.promises.lstat(finalPath);
+        if (st.isSymbolicLink()) {
+          throw new Error(`Refusing to overwrite symlink during extraction: "${targetPath}"`);
+        }
+      } catch (err) {
+        if (!err || err.code !== 'ENOENT') throw err;
+      }
+    }
+    return finalPath;
+  };
   const extractedPaths = [];
 
   for (let i = 0; i < plan.length; i++) {
     const { entry, outPath } = plan[i];
     if (entry.isDirectory) {
-      await fs.promises.mkdir(outPath, { recursive: true });
+      await ensureSafePath(outPath, true);
     } else {
-      await fs.promises.mkdir(path.dirname(outPath), { recursive: true });
+      const safeOut = await ensureSafePath(outPath, false);
       const data = await readEntry(archive, entry);
-      await fs.promises.writeFile(outPath, data);
+      await fs.promises.writeFile(safeOut, data);
       extractedPaths.push(outPath);
     }
     if (opts.onProgress) opts.onProgress(i + 1, plan.length, entry);

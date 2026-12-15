@@ -29,15 +29,22 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-async function runStream(stream, input) {
+const MAX_DECOMPRESSED_BYTES = 256 * 1024 * 1024;
+
+async function runStream(stream, input, maxBytes = MAX_DECOMPRESSED_BYTES) {
   const writer = stream.writable.getWriter();
   const reader = stream.readable.getReader();
   const chunks = [];
   let total = 0;
+  let limitErr = null;
   await Promise.all([
     (async () => {
-      if (input && input.byteLength > 0) await writer.write(input);
-      await writer.close();
+      try {
+        if (input && input.byteLength > 0) await writer.write(input);
+        await writer.close();
+      } catch (err) {
+        if (!limitErr) throw err;
+      }
     })(),
     (async () => {
       while (true) {
@@ -45,8 +52,14 @@ async function runStream(stream, input) {
         if (done) break;
         if (value) {
           const u8 = value instanceof Uint8Array ? value : new Uint8Array(value);
-          chunks.push(u8);
           total += u8.byteLength;
+          if (maxBytes > 0 && total > maxBytes) {
+            limitErr = new Error(`Archive entry exceeds decompression limit (${maxBytes} bytes)`);
+            try { await reader.cancel(limitErr); } catch (_) {}
+            try { await writer.abort(limitErr); } catch (_) {}
+            throw limitErr;
+          }
+          chunks.push(u8);
         }
       }
     })(),
@@ -87,6 +100,47 @@ function validateSafeTarget(relPath, destDir) {
   return resolvedTarget;
 }
 
+async function makeSafeDestGuard(destDir) {
+  await fs.promises.mkdir(destDir, { recursive: true });
+  const realDest = await fs.promises.realpath(destDir);
+  const resolvedDest = path.resolve(destDir);
+  return async (targetPath, isDir) => {
+    const rel = path.relative(resolvedDest, targetPath);
+    const parts = rel ? rel.split(path.sep).filter(Boolean) : [];
+    const dirParts = isDir ? parts : parts.slice(0, -1);
+    let cur = realDest;
+    for (const part of dirParts) {
+      cur = path.join(cur, part);
+      try {
+        const st = await fs.promises.lstat(cur);
+        if (st.isSymbolicLink()) {
+          throw new Error(`Symlink escape blocked during extraction: "${targetPath}"`);
+        }
+      } catch (err) {
+        if (!err || err.code !== 'ENOENT') throw err;
+        await fs.promises.mkdir(cur);
+      }
+    }
+    const checkParent = isDir ? cur : path.dirname(path.join(realDest, ...parts));
+    const realParent = await fs.promises.realpath(checkParent);
+    if (realParent !== realDest && !realParent.startsWith(`${realDest}${path.sep}`)) {
+      throw new Error(`Symlink escape blocked during extraction: "${targetPath}"`);
+    }
+    const finalPath = path.join(realDest, ...parts);
+    if (!isDir) {
+      try {
+        const st = await fs.promises.lstat(finalPath);
+        if (st.isSymbolicLink()) {
+          throw new Error(`Refusing to overwrite symlink: "${targetPath}"`);
+        }
+      } catch (err) {
+        if (!err || err.code !== 'ENOENT') throw err;
+      }
+    }
+    return finalPath;
+  };
+}
+
 async function extractZipBuffer(u8, destDir) {
   const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   let eocd = -1;
@@ -112,26 +166,31 @@ async function extractZipBuffer(u8, destDir) {
     const commentLen = view.getUint16(pos + 32, true);
     const extAttr = view.getUint32(pos + 38, true);
     const localOffset = view.getUint32(pos + 42, true);
+    if (pos + 46 + nameLen > u8.byteLength) throw new Error('Corrupt ZIP central directory entry');
     const rawName = decoder.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
     const isDir = rawName.endsWith('/') || ((extAttr & 0x10) !== 0 && size === 0);
+    if (localOffset + 30 > u8.byteLength) throw new Error('Corrupt ZIP local file header offset');
     const lNameLen = view.getUint16(localOffset + 26, true);
     const lExtraLen = view.getUint16(localOffset + 28, true);
     const dataOffset = localOffset + 30 + lNameLen + lExtraLen;
+    if (dataOffset > u8.byteLength || packedSize > u8.byteLength - dataOffset) {
+      throw new Error('Corrupt ZIP entry data bounds');
+    }
     const outPath = validateSafeTarget(rawName, destDir);
     plan.push({ isDir, method, dataOffset, packedSize, outPath });
     pos += 46 + nameLen + extraLen + commentLen;
   }
 
-  await fs.promises.mkdir(destDir, { recursive: true });
+  const ensureSafePath = await makeSafeDestGuard(destDir);
   let count = 0;
   for (const item of plan) {
     if (item.isDir) {
-      await fs.promises.mkdir(item.outPath, { recursive: true });
+      await ensureSafePath(item.outPath, true);
     } else {
-      await fs.promises.mkdir(path.dirname(item.outPath), { recursive: true });
+      const safeOut = await ensureSafePath(item.outPath, false);
       const slice = u8.subarray(item.dataOffset, item.dataOffset + item.packedSize);
       const data = item.method === 8 ? await runStream(new DecompressionStream('deflate-raw'), slice) : slice;
-      await fs.promises.writeFile(item.outPath, data);
+      await fs.promises.writeFile(safeOut, data);
       count++;
     }
   }
@@ -151,27 +210,32 @@ async function extractTarBuffer(u8, destDir) {
       return decoder.decode(u8.subarray(off, e));
     };
     const name = readStr(pos, 100);
-    const size = parseInt(readStr(pos + 124, 12).trim(), 8) || 0;
+    const sizeStr = readStr(pos + 124, 12).trim();
+    if (sizeStr && !/^[0-7]+$/.test(sizeStr)) throw new Error('Invalid TAR entry size');
+    const size = sizeStr ? parseInt(sizeStr, 8) : 0;
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error('Invalid TAR entry size');
     const typeFlag = u8[pos + 156] ? String.fromCharCode(u8[pos + 156]) : '0';
     const prefix = readStr(pos + 257, 6).startsWith('ustar') ? readStr(pos + 345, 155) : '';
     const rawName = prefix ? `${prefix}/${name}` : name;
     const isDir = typeFlag === '5' || rawName.endsWith('/');
     const dataOffset = pos + 512;
+    const paddedSize = Math.ceil(size / 512) * 512;
+    if (size > u8.byteLength - dataOffset) throw new Error('Truncated TAR entry');
     if (typeFlag !== 'x' && typeFlag !== 'g' && typeFlag !== 'L' && rawName) {
       const outPath = validateSafeTarget(rawName, destDir);
       plan.push({ isDir, dataOffset, size, outPath });
     }
-    pos = dataOffset + Math.ceil(size / 512) * 512;
+    pos = dataOffset + paddedSize;
   }
 
-  await fs.promises.mkdir(destDir, { recursive: true });
+  const ensureSafePath = await makeSafeDestGuard(destDir);
   let count = 0;
   for (const item of plan) {
     if (item.isDir) {
-      await fs.promises.mkdir(item.outPath, { recursive: true });
+      await ensureSafePath(item.outPath, true);
     } else {
-      await fs.promises.mkdir(path.dirname(item.outPath), { recursive: true });
-      await fs.promises.writeFile(item.outPath, u8.subarray(item.dataOffset, item.dataOffset + item.size));
+      const safeOut = await ensureSafePath(item.outPath, false);
+      await fs.promises.writeFile(safeOut, u8.subarray(item.dataOffset, item.dataOffset + item.size));
       count++;
     }
   }

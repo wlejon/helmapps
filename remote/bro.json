@@ -6,7 +6,7 @@
     "icon": "assets/icon.svg",
     "categories": ["Network", "RemoteAccess"],
     "keywords": ["remote", "desktop", "viewer", "broremote", "ssh", "remote"],
-    "permissions": ["remote"],
+    "permissions": ["remote", "spawn"],
     "app": ".",
     "width": 1280,
     "height": 800,
