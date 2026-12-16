@@ -595,6 +595,7 @@ async function reloadActiveFromDisk() {
 function keepMineOnExternalChange() {
   const doc = tabManager.activeDoc();
   if (!doc) return;
+  doc.keptDiskText = doc.externalDiskText;
   doc.externalChanged = false;
   doc.deletedOnDisk = false;
   doc.dirty = true;

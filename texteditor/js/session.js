@@ -244,6 +244,10 @@ export class SessionManager {
         doc.setText(decoded.text, { markDirty: false });
         if (this.onExternalCleanReload) this.onExternalCleanReload(doc);
       } else {
+        // The disk text "Keep mine" already answered: the watcher's late look
+        // at the same write must not raise the banner again.
+        if (doc.keptDiskText !== undefined && decoded.text === doc.keptDiskText) return;
+        doc.externalDiskText = decoded.text;
         doc.externalChanged = true;
         if (this.onExternalDirtyChange) this.onExternalDirtyChange(doc);
       }
