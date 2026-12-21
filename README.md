@@ -2,7 +2,7 @@
 
 Core desktop applications for the [helm](https://github.com/wlejon/helm) shell, part of the [bro ecosystem](https://github.com/wlejon/bro).
 
-Each app lives in its own folder as a `bro.json` manifest plus HTML, CSS, and JavaScript, launched directly by `helm`. Apps contain no native code, build step, or pinned dependencies — desktop APIs live in `helm` (`bro.<x>`) and core engine features live in `bro`.
+Each app lives in its own folder as a `bro.json` manifest plus HTML, CSS, and JavaScript, launched directly by `helm`. Apps contain no native code, build step, or pinned dependencies. Desktop APIs live in `helm` (`bro.<x>`) and core engine features live in `bro`.
 
 ## Included Apps
 
@@ -68,13 +68,13 @@ scripts/run_tests.sh term tabs # tests whose name contains "tabs"
 
 ## Building an App & Documentation
 
-Apps share the **helm app kit** (`lib/`), mounted at `/lib` via the root `bro.json` and bundled automatically by `helm --install`. Open engine and kit gaps are tracked in each app's `GAPS.md` where present.
+Apps share the **helm app kit** (`lib/`), mounted at `/lib` via the root `bro.json` and bundled automatically by `helm --install`.
 
-- [AGENTS.md](AGENTS.md) — Guide for building helm apps: engine rules, anatomy, testing, and gap reporting.
-- [lib/README.md](lib/README.md) — Helm app kit reference (design tokens, controls, layouts, virtual lists, dialogs, commands, test helpers).
-- [docs/performance.md](docs/performance.md) — Startup/frame budgets and headless performance measurement.
-- [bro docs/apps.md](https://github.com/wlejon/bro/blob/main/docs/apps.md) — Manifest keys (`id`, `singleInstance`, `actions`, `fileTypes`, `permissions`), per-app directories, install roots, and `.desktop` entries.
-- [bro docs/app-api.js](https://github.com/wlejon/bro/blob/main/docs/app-api.js) — `bro.app` runtime API.
+- [AGENTS.md](AGENTS.md): Guide for building helm apps (engine rules, layout, testing, and gap reporting).
+- [lib/README.md](lib/README.md): Helm app kit reference (design tokens, controls, layouts, virtual lists, dialogs, commands, test helpers).
+- [docs/performance.md](docs/performance.md): Startup/frame budgets and headless performance measurement.
+- [bro docs/apps.md](https://github.com/wlejon/bro/blob/main/docs/apps.md): Manifest keys (`id`, `singleInstance`, `actions`, `fileTypes`, `permissions`), per-app directories, install roots, and `.desktop` entries.
+- [bro docs/app-api.js](https://github.com/wlejon/bro/blob/main/docs/app-api.js): `bro.app` runtime API.
 
 ## License
 

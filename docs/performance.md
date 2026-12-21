@@ -193,7 +193,7 @@ items happens elsewhere:
 ### 3. Show results while the work runs
 
 Poll the work from a `requestAnimationFrame` loop and redraw **only when
-something changed and at most every 200–250 ms**, so a redraw never happens
+something changed and at most every 200-250 ms**, so a redraw never happens
 every frame:
 
 ```js

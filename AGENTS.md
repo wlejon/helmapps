@@ -19,7 +19,7 @@ helmapps/
                           recorder, remote, screenshot, tables, term, texteditor)
 ```
 
-Each app folder has `bro.json` (`id: "helm.<name>"`, `"app": "."`, `permissions: [...]`, window sizing), `index.html` (linking `/lib/kit.css` and `css/app.css`, loading `js/main.js`), `assets/icon.svg`, `css/app.css`, `js/*.js`, `tests/test_*.js`, and `README.md`.
+Each app folder has `bro.json` (`id: "helm.<name>"`, `"app": "."`, `permissions: [...]`, window sizing), `index.html` (linking `/lib/kit.css` and `css/*.css`, loading `js/main.js`), `assets/icon.svg`, `css/*.css` (typically `css/app.css`), `js/*.js`, `tests/test_*.js`, and `README.md`.
 
 Reference docs live in `../bro/docs/` (`apps.md`, `app-api.js`, `brokit-api.js`, `headless.md`, `profiler-api.js`, `<namespace>-api.js`) and `../helm/docs/`.
 
@@ -28,7 +28,7 @@ Reference docs live in `../bro/docs/` (`apps.md`, `app-api.js`, `brokit-api.js`,
 1. **Use the kit (`lib/`):** use `startApp()`, `appFrame()`, `Toolbar`, `Sidebar`, `SplitPane`, `VirtualList`, `Menu`, `Dialog`, `toast`, `Controls`, `Commands`, `Settings`, `format.js`, `files.js`, and `icons.js`. Never write bespoke virtualizers, modals, or `alert()`/`confirm()`/`prompt()`. Use `app.settings` (`bro.conf`) instead of `localStorage`.
 2. **Tokens only in CSS:** use custom properties from `lib/css/tokens.css` (`--surface-0..3`, `--t1..4`, `--accent`, `--accent-soft`, `--s1..10`, `--r-ctl`). Never write raw hex, `rgb()`, or `oklch()` literals in app CSS; no gradients or glows. Use `.num` (tabular figures) for aligned/ticking numbers.
 3. **Command-driven actions:** register every action with `app.commands.add` and wire toolbar buttons, menus, and shortcuts to command IDs.
-4. **Permissions & optional APIs:** declare the narrowest capabilities in `bro.json`'s `"permissions"` array (`files`, `net`, `spawn`, `mic`, `screen`, `sys.*`, etc.). Access optional or platform-gated namespaces via `api('vfs')` from `/lib/dom.js` (returns `null` when unavailable on the current OS/device). Hide, disable, or show an empty state cleanly—never crash and never fake data.
+4. **Permissions & optional APIs:** declare the narrowest capabilities in `bro.json`'s `"permissions"` array (`files`, `net`, `spawn`, `mic`, `screen`, `sys.*`, etc.). Access optional or platform-gated namespaces via `api('vfs')` from `/lib/dom.js` (returns `null` when unavailable on the current OS/device). Hide, disable, or show an empty state cleanly; never crash and never fake data.
 5. **No workarounds for engine gaps:** never shell out to system utilities (`xdg-open`, `ls`, `du`, `ffmpeg`, `powershell`) or draw canvas text to work around a missing engine feature. Fix engine/desktop bugs in `../bro` or `../helm` (or record open gaps in `<app>/GAPS.md` if blocked).
 6. **Linux first, Windows must boot:** use `path`, `os.homedir()`, and `/lib/files.js`; never hardcode `/home/...` or `D:/...` paths. Hide Linux-only surfaces cleanly on Windows/macOS.
 7. **Keep files small:** split by responsibility (`main.js` wires state/commands/views; models, views, and workers live in separate modules). Keep every file strictly under 1,000 lines (aim for under 600).
@@ -57,5 +57,5 @@ scripts/run_tests_parallel.sh             # run apps in parallel (serial is the 
 
 - `scripts/run_tests.sh` automatically runs `bronze check <app>/js/main.js` when `bronze` is found (`BRONZE_BIN` overrides), failing on proved `null-deref` or `out-of-bounds` errors.
 - Tests live in `<app>/tests/test_*.js`, import helpers from `/lib/test.js`, create isolated temp data via `fixtureDir()`, and drive the app through simulated input and `window.app` (`app.expose(...)`).
-- Every app includes `tests/test_perf.js` using `measureFrames()` to assert responsive frame times (`< 50 ms` worst frame in tests).
+- Most apps include `tests/test_perf.js` using `measureFrames()` to assert responsive frame times (`< 50 ms` worst frame in tests).
 - Windowed installation & launch for users: `helm <app>`, `helm --install <app> --link`.

@@ -59,7 +59,7 @@ carry one under a second line (`{ sub, meter }`).
 | `format.js` | `formatBytes`, `formatCount`, `formatNumber`, `formatPercent`, `formatTime`, `formatDate`, `formatDateLong`, `formatDuration`, `formatRelative` | Displaying values the same way everywhere. |
 | `files.js` | `homeDir`, `userDirs`, `userDirsCached`, `appsReady`, `kindOf`, `mimeOf`, `iconFor`, `openFile`, `openApp`, `defaultAppFor`, `appsFor`, `addRecent`, `statOrNull`, `exists`, `isDirectory`, `isHidden`, `isWindows`, `isMac`, `isLinux`, `sep`, `basename`, `dirname`, `extname`, `join` | User folders, file kinds and icons, opening files with their default app, platform/path helpers. |
 | `tooltip.js` | `installTooltips` | `data-tip="…"` (and `data-keys`) on any element. `startApp` installs it. |
-| `test.js` | `app`, `waitFor`, `settle`, `eq`, `press`, `type`, `mod`, `clickEl`, `dblClickEl`, `rightClickEl`, `drag`, `center`, `menuLabels`, `chooseMenu`, `currentDialog`, `dialogButton`, `answerPrompt`, `fixtureDir`, `measureFrames`, `timeFrame`, `waitScale`, `budgetsApply` | Headless tests and frame/startup budget helpers. |
+| `test.js` | `app`, `waitFor`, `settle`, `eq`, `press`, `type`, `mod`, `clickEl`, `dblClickEl`, `rightClickEl`, `drag`, `center`, `menuLabels`, `chooseMenu`, `currentDialog`, `dialogButton`, `answerPrompt`, `fixtureDir`, `reloadPage`, `reloadedFrom`, `measureFrames`, `timeFrame`, `machineSlowdown`, `waitScale`, `budgetsApply` | Headless tests, reload pairs, and frame/startup budget helpers. |
 
 ## A minimal app
 

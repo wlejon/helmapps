@@ -122,7 +122,7 @@ are grouped into bursts (`groupBursts`).
   worker of its own, kept per photo and box for the session; the proposal
   with the best predicted IoU inside the box, its edge as soft as SAM is
   unsure, stray bits dropped; ~0.6 s for the first, model load included,
-  then ~0.1–0.3 s a box on halo). It follows
+  then ~0.1-0.3 s a box on halo). It follows
   zoom and pan and goes when the pointer leaves. A click on the animal
   opens its picker on the photo; a double-click zooms the view to it
   (`viewer.frame()`).
@@ -181,7 +181,7 @@ that name is, an animal named on the photo names the box overlapping it most
 in each frame (IoU 0.3 or more; a frame where it is not is left alone), a
 confirm confirms each frame's own names.
 
-**On the photo.** Outlines are off by default — nothing lies over the photo
+**On the photo.** Outlines are off by default: nothing lies over the photo
 unless an animal is hovered in the details, its picker is open, or `O` (or the
 toolbar outline button) turns outlines on (remembered in `showOutlines`). When
 shown, every animal the identifier classified gets a quiet outline over the
@@ -205,7 +205,7 @@ key).
 **Uncertain** (the Animals menu) holds every photo with an animal no name
 covers: a crop under the threshold, or an animal and no name; each tile
 there shows its best guess as a suggestion ("Green Frog?"). Her answer takes
-a photo out of it. The details and a tag's tooltip say at a glance what the
+a photo out of it. The details and a tag's tooltip show what the
 detector found ("Found 1 bird, 1 frog").
 
 Her answers are in `<bro.app.dataDir>/wildlife/answers.json` (not the cache

@@ -43,7 +43,7 @@ The weights are CC BY-NC 4.0: personal use only.
 - **Go to a sound…**: type a phrase; CLAP picks the genre and mood
   nearest it.
 
-A change is heard at the next chunk that is not written yet, 6–16 s
+A change is heard at the next chunk that is not written yet, 6-16 s
 away; the timeline shows exactly which one. The style, your place, the
 drums and drift are kept between runs. The radio starts paused.
 

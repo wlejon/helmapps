@@ -52,8 +52,8 @@ helm term [-p|--profile NAME] [-d|--directory|--cwd DIR] [-t|--title TITLE] \
 # Run all terminal headless tests (from helmapps/)
 bash scripts/run_tests.sh term
 
-# Run performance benchmarks with verbose output
-VERBOSE=1 bash scripts/run_tests.sh term perf
+# Run a subset of tests by name
+bash scripts/run_tests.sh term tabs
 ```
 
 ## Keyboard Shortcuts

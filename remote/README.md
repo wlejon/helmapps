@@ -1,6 +1,6 @@
 # Remote (`helm.remote`)
 
-Remote desktop viewer for **helm** that displays and drives another machine's `helm` session (or any `broremote` host) in a `<remoteview>` over `bro.remote.connect()`. Declares the `remote` permission in `bro.json`.
+Remote desktop viewer for **helm** that displays and drives another machine's `helm` session (or any `broremote` host) in a `<remoteview>` over `bro.remote.connect()`. Declares the `remote` and `spawn` permissions in `bro.json`.
 
 ## Features
 

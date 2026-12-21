@@ -11,7 +11,7 @@ comes back on the song and position you left, paused.
 MP3, FLAC, Ogg Vorbis, Opus and WAV play, and M4A (AAC) on Windows and macOS,
 through the platform's AAC decoder; on Linux bro has none, so the scan counts
 M4A files and leaves them out. Tags come from `bro.media.tags` on the scan
-worker (ID3v2.2–2.4/ID3v1, FLAC, Ogg Vorbis and Opus comments, WAV INFO, M4A
+worker (ID3v2.2-2.4/ID3v1, FLAC, Ogg Vorbis and Opus comments, WAV INFO, M4A
 ilst atoms); an untagged
 file takes its artist, album, disc, track and title from an
 `Artist/Album/NN Title` layout. Covers are the embedded picture, else a
