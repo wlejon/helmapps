@@ -188,7 +188,9 @@
 .rec-transport-main {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
+  min-width: 0;
 }
 
 .rec-transport-time {
@@ -203,7 +205,9 @@
 .rec-transport-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
+  min-width: 0;
 }
 
 /* Inspector panels: Markers & Transcript ------------------------------------ */

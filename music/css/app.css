@@ -55,14 +55,14 @@
 .mu-toolbar-title { flex: 0 1 auto; min-width: 0; margin-left: var(--s1); }
 
 /* The now-playing bar. */
-.mu-np { display: flex; align-items: center; gap: var(--s5); flex: none; height: 80px; padding: 0 var(--s4);
+.mu-np { display: flex; align-items: center; gap: var(--s4); flex: none; height: 80px; padding: 0 var(--s4);
   background: var(--surface-1); border-top: 1px solid var(--hairline); }
-.mu-np-song { display: flex; align-items: center; gap: var(--s3); flex: 1 1 0px; min-width: 0; }
-.mu-np-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.mu-np-song { display: flex; align-items: center; gap: var(--s3); flex: 1 1 0px; min-width: 0; overflow: hidden; }
+.mu-np-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1 1 0px; min-width: 0; overflow: hidden; }
 .mu-np-title { max-width: 100%; color: var(--t1); font-size: var(--fs-title); font-weight: 600; text-align: left; }
 .mu-np-artist { max-width: 100%; color: var(--t3); font-size: var(--fs-cap); text-align: left; }
 .mu-np-title:hover:not(:disabled), .mu-np-artist:hover:not(:disabled) { text-decoration: underline; color: var(--t1); }
-.mu-np-center { display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex: 0 1 560px; min-width: 260px; }
+.mu-np-center { display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex: 0 1 560px; min-width: 200px; }
 .mu-np-controls { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
 .mu-np-play { width: 36px; height: 36px; border-radius: var(--r-chip); background: var(--accent); color: var(--on-accent); }
 .mu-np-play:hover:not(:disabled) { background: var(--accent-hover); color: var(--on-accent); }
@@ -72,7 +72,7 @@
 .mu-seek .mu-wave-svg { width: 100%; height: 20px; fill: var(--well-3); }
 .mu-time { flex: none; width: 48px; color: var(--t3); font-size: var(--fs-cap); }
 .mu-time.right { text-align: right; }
-.mu-np-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); flex: 1 1 0px; min-width: 0; }
+.mu-np-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); flex: 0 1 auto; min-width: 0; }
 .mu-volume { flex: 0 1 104px; min-width: 64px; margin-right: var(--s2); }
 .mu-volume.muted { opacity: 0.4; }
 

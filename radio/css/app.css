@@ -87,7 +87,7 @@
 .models-panel { display: flex; flex-direction: column; gap: var(--s4); }
 .models-rows { display: flex; flex-direction: column; }
 .models-row {
-  display: grid; grid-template-columns: 150px 1fr auto auto 28px; align-items: center; gap: var(--s3);
+  display: grid; grid-template-columns: 150px minmax(0, 1fr) auto auto 30px; align-items: center; gap: var(--s3);
   padding: var(--s2) 0; border-bottom: 1px solid var(--hairline);
 }
 .models-dir { color: var(--t2); min-width: 0; }

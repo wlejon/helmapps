@@ -29,7 +29,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s3);
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
   padding: var(--s2) var(--s4);
   background: var(--surface-0);
   border-bottom: 1px solid var(--hairline);
@@ -39,6 +40,7 @@
 .cm-block-info {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: var(--s2);
   min-width: 0;
 }
@@ -135,6 +137,7 @@
 .cm-buffer-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
   padding: var(--s2) var(--s3);
   background: var(--surface-1);
@@ -152,7 +155,8 @@
 }
 
 .cm-buffer-input {
-  flex: 1;
+  flex: 1 1 120px;
+  min-width: 0;
   font-size: var(--fs-title);
 }
 
