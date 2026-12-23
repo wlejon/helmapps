@@ -328,10 +328,10 @@ toolbar.spacer();
 
 const viewSeg = new Segmented({
   options: [
-    { value: 'picker', label: 'Picker', icon: 'palette' },
-    { value: 'contrast', label: 'Contrast', icon: 'eye' },
-    { value: 'harmonies', label: 'Harmonies', icon: 'layers' },
-    { value: 'palettes', label: 'Palettes', icon: 'star' },
+    { value: 'picker', label: 'Picker', title: 'Picker', icon: 'palette' },
+    { value: 'contrast', label: 'Contrast', title: 'Contrast', icon: 'eye' },
+    { value: 'harmonies', label: 'Harmonies', title: 'Harmonies', icon: 'layers' },
+    { value: 'palettes', label: 'Palettes', title: 'Palettes', icon: 'star' },
   ],
   value: state.view,
   onChange: (v) => setView(v),

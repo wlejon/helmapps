@@ -15,9 +15,17 @@
 
 .cp-top-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
   gap: var(--s5);
   align-items: start;
+}
+/* The color surface is a picture of one size: its card grows no wider than it
+ * looks right, and the formats go under it where they do not fit beside it. */
+.cp-top-grid > :first-child { max-width: 340px; }
+@media (max-width: 960px) {
+  .cp-top-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The views are named in the sidebar too: here they are told by their icons. */
+  .toolbar .segmented span { display: none; }
 }
 
 .cp-card {

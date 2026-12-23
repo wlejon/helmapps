@@ -54,10 +54,12 @@
 .mu-scan-bar { height: 3px; }
 .mu-toolbar-title { flex: 0 1 auto; min-width: 0; margin-left: var(--s1); }
 
-/* The now-playing bar. */
+/* The now-playing bar. The song and the right side are always as wide as each
+ * other, so the controls are in the middle of the window; it is the controls
+ * that give way in a narrow one. */
 .mu-np { display: flex; align-items: center; gap: var(--s4); flex: none; height: 80px; padding: 0 var(--s4);
   background: var(--surface-1); border-top: 1px solid var(--hairline); }
-.mu-np-song { display: flex; align-items: center; gap: var(--s3); flex: 1 1 0px; min-width: 0; overflow: hidden; }
+.mu-np-song { display: flex; align-items: center; gap: var(--s3); flex: 1 1 0px; min-width: 140px; overflow: hidden; }
 .mu-np-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1 1 0px; min-width: 0; overflow: hidden; }
 .mu-np-title { max-width: 100%; color: var(--t1); font-size: var(--fs-title); font-weight: 600; text-align: left; }
 .mu-np-artist { max-width: 100%; color: var(--t3); font-size: var(--fs-cap); text-align: left; }
@@ -72,7 +74,7 @@
 .mu-seek .mu-wave-svg { width: 100%; height: 20px; fill: var(--well-3); }
 .mu-time { flex: none; width: 48px; color: var(--t3); font-size: var(--fs-cap); }
 .mu-time.right { text-align: right; }
-.mu-np-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); flex: 0 1 auto; min-width: 0; }
+.mu-np-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); flex: 1 1 0px; min-width: 140px; }
 .mu-volume { flex: 0 1 104px; min-width: 64px; margin-right: var(--s2); }
 .mu-volume.muted { opacity: 0.4; }
 
